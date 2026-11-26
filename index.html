@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Род Матяш и Падусенко</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%234E5A24'/%3E%3Cpath d='M16 7v8M9 15h14M9 15v6M23 15v6M16 15v6' stroke='white' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=4c14fb59">
+</head>
+<body>
+<header id="bar">
+  <a id="home" href="#" title="К началу">Род Матяш и Падусенко</a>
+  <div id="mode" role="tablist" aria-label="Какое дерево">
+    <button data-mode="full" role="tab">Всё дерево</button>
+    <button data-mode="confirmed" role="tab">Подтверждённое</button>
+  </div>
+  <div id="search">
+    <input id="q" type="search" placeholder="Имя, P0025, D23…" autocomplete="off" aria-label="Поиск">
+    <div id="results" hidden></div>
+  </div>
+  <nav id="lists">
+    <a href="#list=people">Люди</a>
+    <a href="#list=docs">Документы</a>
+    <a href="#list=hyp">Гипотезы</a>
+    <a href="#about">?</a>
+  </nav>
+</header>
+<main id="view" aria-label="Схема рода">
+  <div id="loading">Загрузка…</div>
+  <div id="zoom">
+    <button data-z="in" aria-label="Приблизить">+</button>
+    <button data-z="out" aria-label="Отдалить">−</button>
+    <button data-z="fit" aria-label="Всё дерево на экран">⤢</button>
+  </div>
+  <div id="legend">
+    <span><i class="ln solid"></i>документ, рассказ, вывод</span>
+    <span class="full-only"><i class="ln dash"></i>гипотеза ≥50%</span>
+    <span class="full-only"><i class="ln dot"></i>гипотеза &lt;50%</span>
+    <span class="full-only"><i class="ln orange"></i>то же лицо? родство без семьи</span>
+    <span class="conf-only"><i class="ln dash grey"></i>вывод</span>
+  </div>
+</main>
+<aside id="panel" hidden>
+  <div id="panel-head">
+    <button id="back" aria-label="Назад">←</button>
+    <span id="panel-grip"></span>
+    <button id="grow" aria-label="Развернуть">↕</button>
+    <button id="close" aria-label="Закрыть">×</button>
+  </div>
+  <div id="panel-body"></div>
+</aside>
+<div id="lb" hidden>
+  <div id="lb-stage"><img id="lb-img" alt=""></div>
+  <div id="lb-bar">
+    <button id="lb-prev" aria-label="Предыдущая">‹</button>
+    <span id="lb-cap"></span>
+    <a id="lb-open" target="_blank" rel="noopener">файл</a>
+    <button id="lb-next" aria-label="Следующая">›</button>
+    <button id="lb-close" aria-label="Закрыть">×</button>
+  </div>
+</div>
+<script>window.FILES = {data: "data.json?v=4520470e", full: "tree-full.svg?v=e57435f6", confirmed: "tree-confirmed.svg?v=418d3268"}</script>
+<script src="app.js?v=8ca163b7"></script>
+</body>
+</html>
