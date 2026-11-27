@@ -8,7 +8,7 @@ const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { r
                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
 
 let D = null;                     // data.json
-let mode = store.get("tree") === "confirmed" ? "confirmed" : "full";
+let mode = store.get("tree-mode") === "full" ? "full" : "confirmed";   // по умолчанию — подтверждённое; выбор посетителя запоминается
 const svgs = {};                  // mode -> текст SVG
 let svg = null, vb = null, base = null;
 let current = null;               // что открыто в панели
@@ -426,7 +426,6 @@ function idsOf(text) { return new Set([...text.matchAll(/<title>(P\d{4})<\/title
 
 async function showTree(m) {
   mode = m;
-  store.set("tree", m);
   document.body.classList.toggle("m-full", m === "full");
   document.body.classList.toggle("m-confirmed", m === "confirmed");
   $$("#mode button").forEach(b => b.setAttribute("aria-selected", b.dataset.mode === m));
@@ -743,7 +742,7 @@ async function main() {
   indexFamilies();
   inTreeSet.confirmed = idsOf(await loadSvg("confirmed"));
   initPanZoom(); initSearch(); initLb();
-  $("#mode").addEventListener("click", e => { const m = e.target.dataset.mode; if (m && m !== mode) showTree(m); });
+  $("#mode").addEventListener("click", e => { const m = e.target.dataset.mode; if (m && m !== mode) { store.set("tree-mode", m); showTree(m); } });
   $("#close").onclick = () => go("");
   $("#back").onclick = () => history.back();
   $("#grow").onclick = () => $("#panel").classList.toggle("big");
