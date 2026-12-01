@@ -44,6 +44,18 @@ function indexFamilies() {
     for (const r of ["husband", "wife"]) if (f[r]) (parentIn[f[r]] = parentIn[f[r]] || []).push(f.id);
     for (const c of f.children || []) (childOf[c.who] = childOf[c.who] || []).push({fam: f.id, c});
   }
+  // семьи человека — по номеру брака, остальные после
+  for (const [pid, fams] of Object.entries(parentIn)) {
+    const n = fid => { const f = D.families[fid], o = f.order || {}; return (f.husband === pid ? o.husband : o.wife) || 99; };
+    fams.sort((a, b) => n(a) - n(b) || a.localeCompare(b));
+  }
+}
+const REL = {от_жены: "ребёнок жены от другого брака", от_мужа: "ребёнок мужа от другого брака", приёмный: "приёмный", воспитанник: "воспитанник"};
+function relTag(c) { return c.rel ? ` <span class="what">(${esc(REL[c.rel] || c.rel)})</span>` : ""; }
+function marriageNo(f, pid) {
+  const o = f.order; if (!o) return "";
+  const n = f.husband === pid ? o.husband : f.wife === pid ? o.wife : null;
+  return n ? ` <span class="what">брак ${n}-й</span> ${st(o)}` : "";
 }
 
 /* ================================================================ мелкие куски разметки */
@@ -139,7 +151,7 @@ function personCard(id) {
     for (const {fam, c} of par) {
       const f = D.families[fam];
       h += `<div class="fam ${c.status === "ОТВЕРГНУТО" ? "rejected" : ""}"><div class="who"><a href="#e=${fam}-${p.id}" class="ref">связь</a> ${st(c)} · <a href="#${fam}" class="ref">${fam}</a></div>
-        ${f.husband ? `<div class="who">отец: ${pLink(f.husband)}</div>` : ""}${f.wife ? `<div class="who">мать: ${pLink(f.wife)}</div>` : ""}
+        ${f.husband ? `<div class="who">${{от_жены: "отчим", приёмный: "приёмный отец", воспитанник: "воспитатель"}[c.rel] || "отец"}: ${pLink(f.husband)}</div>` : ""}${f.wife ? `<div class="who">${{от_мужа: "мачеха", приёмный: "приёмная мать", воспитанник: "воспитательница"}[c.rel] || "мать"}: ${pLink(f.wife)}</div>` : ""}
         ${claimBlock(c)}</div>`;
     }
   }
@@ -151,9 +163,9 @@ function personCard(id) {
       const f = D.families[fid];
       const sp = f.husband === p.id ? f.wife : f.husband;
       h += `<div class="fam"><div class="who">${sp ? (f.husband === p.id ? "жена: " : "муж: ") + pLink(sp) : "супруг(а) неизвестен(на)"}
-          ${st(f.union)} <a href="#${fid}" class="ref">${fid}</a></div>`;
+          ${st(f.union)}${marriageNo(f, p.id)} <a href="#${fid}" class="ref">${fid}</a></div>`;
       const kids = f.children || [];
-      if (kids.length) h += `<div class="kids">${kids.map(c => `<div class="who ${c.status === "ОТВЕРГНУТО" ? "rejected" : ""}">${pLink(c.who)} <a href="#e=${fid}-${c.who}" title="на чём держится">${st(c)}</a></div>`).join("")}</div>`;
+      if (kids.length) h += `<div class="kids">${kids.map(c => `<div class="who ${c.status === "ОТВЕРГНУТО" ? "rejected" : ""}">${pLink(c.who)}${relTag(c)} <a href="#e=${fid}-${c.who}" title="на чём держится">${st(c)}</a></div>`).join("")}</div>`;
       h += `</div>`;
     }
   }
@@ -186,12 +198,12 @@ function familyCard(fid) {
   const f = D.families[fid];
   if (!f) return notFound(fid);
   let h = `<h1>Семья <span class="id">${fid}</span></h1>
-    <div class="who">муж: ${f.husband ? pLink(f.husband) : "неизвестен"}</div>
-    <div class="who">жена: ${f.wife ? pLink(f.wife) : "неизвестна"}</div>`;
+    <div class="who">муж: ${f.husband ? pLink(f.husband) + marriageNo(f, f.husband) : "неизвестен"}</div>
+    <div class="who">жена: ${f.wife ? pLink(f.wife) + marriageNo(f, f.wife) : "неизвестна"}</div>`;
   if (f.union) h += `<h2>Союз ${st(f.union)}</h2>${claimBlock(f.union, {thumbs: true})}`;
   if ((f.events || []).length) h += `<h2>События</h2>` + f.events.map(e => eventRow(e)).join("");
   if ((f.children || []).length) {
-    h += `<h2>Дети</h2>` + f.children.map(c => `<div class="ev ${c.status === "ОТВЕРГНУТО" ? "rejected" : ""}"><div>${pLink(c.who)} ${st(c)} <a href="#e=${fid}-${c.who}" class="ref">подробнее</a></div>${claimBlock(c)}</div>`).join("");
+    h += `<h2>Дети</h2>` + f.children.map(c => `<div class="ev ${c.status === "ОТВЕРГНУТО" ? "rejected" : ""}"><div>${pLink(c.who)}${relTag(c)} ${st(c)} <a href="#e=${fid}-${c.who}" class="ref">подробнее</a></div>${claimBlock(c)}</div>`).join("");
   }
   if (f.notes) h += `<h2>Заметки</h2>${f.notes}`;
   return {html: h, select: [fid], hl: [f.husband, f.wife, ...(f.children || []).map(c => c.who)].filter(Boolean)};
